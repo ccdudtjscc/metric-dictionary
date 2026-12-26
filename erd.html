@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상담 만족도 ERD</title>
+<style>
+  body { font-family: "Malgun Gothic", system-ui, sans-serif; margin: 24px auto; max-width: 900px; padding: 0 16px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>상담 만족도에 쓰는 네 테이블</h1>
+<pre class="mermaid">
+erDiagram
+  customers ||--o{ support_tickets : customer_id
+  agents ||--o{ support_tickets : agent_id
+  support_tickets ||--o| csat_survey : ticket_id
+  customers ||--o{ csat_survey : customer_id
+  customers {
+    string customer_id PK
+  }
+  agents {
+    string agent_id PK
+    bool is_resigned
+    string team
+  }
+  support_tickets {
+    string ticket_id PK
+    string customer_id FK
+    string agent_id FK
+    date created_date
+    string status
+  }
+  csat_survey {
+    string survey_id PK
+    string ticket_id FK
+    string customer_id FK
+    date survey_date
+    int csat
+  }
+</pre>
+<h2>한 행이 뜻하는 것</h2>
+<table>
+  <tr><th>테이블</th><th>한 행</th><th>행 수</th></tr>
+  <tr><td>customers</td><td>고객 1명</td><td>50,000</td></tr>
+  <tr><td>agents</td><td>상담원 1명</td><td>120</td></tr>
+  <tr><td>support_tickets</td><td>문의 1건</td><td>32,789</td></tr>
+  <tr><td>csat_survey</td><td>설문 응답 1건 (문의 1건에 최대 1건)</td><td>9,687</td></tr>
+</table>
+<h2>선을 확인한 방법</h2>
+<p>네 선 모두 데이터를 조회했다. 자식 쪽 값이 부모 테이블에 없는 행 0건, 부모 쪽 키 중복 0건.
+설문의 customer_id 는 문의의 customer_id 와 전부 같다(중복 경로).</p>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true });
+</script>
+</body>
+</html>
